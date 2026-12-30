@@ -1,5 +1,6 @@
 <Window x:Class="Razvilka.MainWindow" xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="using:Razvilka"
         Title="Razvilka" Icon="avares://Razvilka/razvilka.png" Height="720" MinHeight="600" WindowStartupLocation="CenterScreen"
+        ExtendClientAreaToDecorationsHint="True"
         Background="{StaticResource Back}" Foreground="{StaticResource Text}" FontFamily="{StaticResource Inter}" FontSize="15">
     <Window.Styles>
         <Style Selector="Ellipse.halo, Path.ring">
@@ -109,7 +110,7 @@
             </Panel>
         </Grid>
 
-        <DockPanel Name="SubPage" MaxWidth="1000" Margin="32,22,20,88" IsVisible="False">
+        <DockPanel Name="SubPage" MaxWidth="1000" Margin="32,40,20,88" IsVisible="False">
             <DockPanel DockPanel.Dock="Top" Margin="0,0,12,20">
                 <Button Name="BackButton" Theme="{StaticResource Plain}" Padding="8" Margin="-8,0,6,0" ToolTip.Tip="Назад" AutomationProperties.Name="Назад" Click="OnBack">
                     <Path Classes="icon" Data="{StaticResource Back24}" />
@@ -148,5 +149,13 @@
                 </StackPanel>
             </Border>
         </Border>
+
+        <!-- Своя шапка, см. MainWindow.Title.cs -->
+        <Border Name="TitleBar" Height="34" VerticalAlignment="Top" Background="Transparent" />
+        <StackPanel Name="TitleButtons" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
+            <Button Name="MinButton" Theme="{StaticResource Caption}" AutomationProperties.Name="Свернуть" Click="OnMinimize" />
+            <Button Name="MaxButton" Theme="{StaticResource Caption}" Click="OnMaximize" />
+            <Button Name="CloseButton" Theme="{StaticResource Caption}" Background="#E81123" AutomationProperties.Name="Закрыть" Click="OnCloseWindow" />
+        </StackPanel>
     </Grid>
 </Window>

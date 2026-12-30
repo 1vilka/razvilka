@@ -41,6 +41,7 @@ public partial class MainWindow : Window
         InitializeComponent();
         BuildNav();
         ApplyMode();
+        BuildTitle();
         service.Changed += next => Dispatcher.UIThread.Post(() => Apply(next));
         clock.Tick += (_, _) => ShowUptime();
         Closing += OnClosing;

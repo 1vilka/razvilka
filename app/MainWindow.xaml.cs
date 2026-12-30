@@ -32,6 +32,7 @@ public partial class MainWindow
         PillRing.RenderTransform = Spin;
         BuildNav();
         ApplyMode();
+        BuildTitle();
         service.Changed += next => Dispatcher.BeginInvoke(() => Apply(next));
         hotKey.Pressed += OnHotKey;
         clock.Tick += (_, _) => ShowUptime();

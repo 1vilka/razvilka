@@ -3,6 +3,10 @@
         Height="720" MinHeight="600" WindowStartupLocation="CenterScreen"
         Background="{StaticResource Back}" Foreground="{StaticResource Text}" FontFamily="{StaticResource Inter}" FontSize="15"
         UseLayoutRounding="True" TextOptions.TextFormattingMode="Ideal">
+    <!-- Своя шапка: цвет окна идёт до самого верха, см. MainWindow.Title.cs -->
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="34" CornerRadius="0" GlassFrameThickness="0,0,0,1" UseAeroCaptionButtons="False" />
+    </WindowChrome.WindowChrome>
     <Grid x:Name="Root" Background="{StaticResource Back}">
         <!-- С включённым VPN окно заливает цвет -->
         <local:Flood x:Name="Fill" Brush="{DynamicResource Fill}" />
@@ -100,7 +104,7 @@
         </Grid>
 
         <!-- Серверы, «Без VPN» и «Проверка» -->
-        <DockPanel x:Name="SubPage" MaxWidth="1000" Margin="32,22,20,88" Visibility="Collapsed">
+        <DockPanel x:Name="SubPage" MaxWidth="1000" Margin="32,40,20,88" Visibility="Collapsed">
             <DockPanel DockPanel.Dock="Top" Margin="0,0,12,20">
                 <Button x:Name="BackButton" Style="{StaticResource Plain}" Padding="8" Margin="-8,0,6,0" ToolTip="Назад" AutomationProperties.Name="Назад" Click="OnBack">
                     <Path Style="{StaticResource Icon}" Data="{StaticResource Back24}" />
@@ -128,5 +132,11 @@
                 </DockPanel>
             </Border>
         </Grid>
+
+        <StackPanel x:Name="TitleButtons" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" WindowChrome.IsHitTestVisibleInChrome="True">
+            <Button x:Name="MinButton" Style="{StaticResource Caption}" Tag="M0,5.5 H10" AutomationProperties.Name="Свернуть" Click="OnMinimize" />
+            <Button x:Name="MaxButton" Style="{StaticResource Caption}" Click="OnMaximize" />
+            <Button x:Name="CloseButton" Style="{StaticResource Caption}" Background="#E81123" Tag="M0.5,0.5 L9.5,9.5 M9.5,0.5 L0.5,9.5" AutomationProperties.Name="Закрыть" Click="OnCloseWindow" />
+        </StackPanel>
     </Grid>
 </Window>

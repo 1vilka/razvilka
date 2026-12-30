@@ -17,6 +17,7 @@
     <AvaloniaVersion>12.2.2</AvaloniaVersion>
     <!-- С 12.2.0 окно в macOS падает при выборе в меню: «mutex lock failed» -->
     <AvaloniaVersion Condition="$(RuntimeIdentifier.StartsWith('osx'))">12.1.6</AvaloniaVersion>
+    <DefineConstants Condition="$(RuntimeIdentifier.StartsWith('osx'))">$(DefineConstants);MAC</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Avalonia" Version="$(AvaloniaVersion)" />

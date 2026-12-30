@@ -14,6 +14,9 @@ internal static class Program
         AppBuilder.Configure<App>().UsePlatformDetect()
             // Меню внутри окна, а не отдельным окном системы: оно закрывается посреди щелчка, и macOS этого не прощает
             .With(new AvaloniaNativePlatformOptions { OverlayPopups = true })
+#pragma warning disable AVALONIA_X11_CSD // без этого Linux рисует свою полосу заголовка
+            .With(new X11PlatformOptions { EnableDrawnDecorations = true })
+#pragma warning restore AVALONIA_X11_CSD
             .StartWithClassicDesktopLifetime(args, Avalonia.Controls.ShutdownMode.OnExplicitShutdown);
     }
 }
