@@ -1,0 +1,20 @@
+[Unit]
+Description=Razvilka VPN
+After=network.target systemd-resolved.service
+
+[Service]
+ExecStart=/opt/razvilka/razvilka-service
+Restart=always
+RestartSec=1
+TimeoutStopSec=15
+StateDirectory=razvilka
+StateDirectoryMode=0700
+RuntimeDirectory=razvilka
+RuntimeDirectoryMode=0755
+NoNewPrivileges=yes
+ProtectHome=yes
+PrivateTmp=yes
+OOMScoreAdjust=-500
+
+[Install]
+WantedBy=multi-user.target

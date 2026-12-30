@@ -1,0 +1,161 @@
+<Window x:Class="Razvilka.MainWindow" xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Razvilka" Icon="avares://Razvilka/razvilka.png" Height="720" MinHeight="600" WindowStartupLocation="CenterScreen"
+        Background="{StaticResource Back}" Foreground="{StaticResource Text}" FontFamily="{StaticResource Inter}" FontSize="15">
+    <Window.Styles>
+        <Style Selector="Ellipse.halo, Path.ring, Ellipse.lit">
+            <Setter Property="Transitions"><Transitions>
+                <DoubleTransition Property="Opacity" Duration="0:0:0.6" />
+                <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.5" />
+            </Transitions></Setter>
+        </Style>
+        <Style Selector="Panel.still Ellipse, Panel.still Path"><Setter Property="Transitions" Value="{x:Null}" /></Style>
+        <!-- Бесконечная анимация идёт только во время подключения -->
+        <Style Selector="Ellipse.breathing">
+            <Style.Animations>
+                <Animation Duration="0:0:1.1" IterationCount="INFINITE" PlaybackDirection="Alternate" Easing="SineEaseInOut">
+                    <KeyFrame Cue="0%"><Setter Property="ScaleTransform.ScaleX" Value="0.78" /><Setter Property="ScaleTransform.ScaleY" Value="0.78" /></KeyFrame>
+                    <KeyFrame Cue="100%"><Setter Property="ScaleTransform.ScaleX" Value="1" /><Setter Property="ScaleTransform.ScaleY" Value="1" /></KeyFrame>
+                </Animation>
+            </Style.Animations>
+        </Style>
+        <Style Selector="Path.spinning">
+            <Style.Animations>
+                <Animation Duration="0:0:1.4" IterationCount="INFINITE">
+                    <KeyFrame Cue="0%"><Setter Property="RotateTransform.Angle" Value="0" /></KeyFrame>
+                    <KeyFrame Cue="100%"><Setter Property="RotateTransform.Angle" Value="360" /></KeyFrame>
+                </Animation>
+            </Style.Animations>
+        </Style>
+    </Window.Styles>
+    <Grid Name="Root" Background="{StaticResource Back}" ColumnDefinitions="Auto,*">
+        <!-- Меню слева, пункты в MainWindow.Side.cs. В компактном режиме вместо него кнопка с меню -->
+        <Border Name="Side" Width="240" Margin="12,12,0,12" CornerRadius="26" Background="{StaticResource Card}" BorderBrush="{StaticResource Line}" BorderThickness="1">
+            <DockPanel Margin="12,14">
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="8,0,0,18">
+                    <Border Width="34" Height="34" CornerRadius="10" Background="{StaticResource Tile}">
+                        <Viewbox Width="24"><Path Data="{StaticResource Logo}" Fill="White" /></Viewbox>
+                    </Border>
+                    <TextBlock Text="Razvilka" Classes="heading" Margin="10,0,0,0" VerticalAlignment="Center" />
+                </StackPanel>
+                <StackPanel Name="SideBottom" DockPanel.Dock="Bottom" />
+                <StackPanel Name="SidePages" />
+            </DockPanel>
+        </Border>
+
+        <Grid Name="HomePage" Grid.Column="1" MaxWidth="600" Margin="20,16" IsVisible="False" RowDefinitions="Auto,*,Auto">
+            <DockPanel Name="HomeTop">
+                <Button Name="MenuButton" DockPanel.Dock="Right" Theme="{StaticResource Plain}" Width="42" Height="42" CornerRadius="21" Padding="0"
+                        Background="{StaticResource Card}" BorderBrush="{StaticResource Line}" Foreground="{DynamicResource AccentLight}" FontWeight="SemiBold" HorizontalContentAlignment="Center"
+                        ToolTip.Tip="Меню" AutomationProperties.Name="Меню">
+                    <Button.Flyout>
+                        <Flyout Placement="BottomEdgeAlignedRight">
+                            <StackPanel>
+                                <Button Theme="{StaticResource Plain}" Content="Не работает?" HorizontalAlignment="Stretch" Click="OnOpenHelp" />
+                                <Button Theme="{StaticResource Plain}" Content="Проверить подключение" HorizontalAlignment="Stretch" Click="OnOpenCheck" />
+                                <Button Theme="{StaticResource Plain}" Content="Сайты и программы" HorizontalAlignment="Stretch" Click="OnOpenDirect" />
+                                <Button Theme="{StaticResource Plain}" Content="Расход трафика" HorizontalAlignment="Stretch" Click="OnOpenTraffic" />
+                                <Button Theme="{StaticResource Plain}" Content="Раздать VPN" HorizontalAlignment="Stretch" Click="OnOpenShare" />
+                                <Button Theme="{StaticResource Plain}" Content="ИИ-агенты" HorizontalAlignment="Stretch" Click="OnOpenAgent" />
+                                <Button Theme="{StaticResource Plain}" Content="Цвет программы" HorizontalAlignment="Stretch" Click="OnOpenColor" />
+                                <Button Theme="{StaticResource Plain}" Content="Обновления" HorizontalAlignment="Stretch" Click="OnOpenUpdate" />
+                                <Button Theme="{StaticResource Plain}" Content="Широкое окно" HorizontalAlignment="Stretch" Click="OnSwitchMode" />
+                                <Button x:Name="RefreshItem" Theme="{StaticResource Plain}" Content="Проверить серверы" HorizontalAlignment="Stretch" Click="OnRefresh" />
+                            </StackPanel>
+                        </Flyout>
+                    </Button.Flyout>
+                </Button>
+                <Border Width="34" Height="34" CornerRadius="10" Background="{StaticResource Tile}">
+                    <Viewbox Width="24"><Path Data="{StaticResource Logo}" Fill="White" /></Viewbox>
+                </Border>
+                <TextBlock Text="Razvilka" Classes="heading" Margin="10,0,0,0" VerticalAlignment="Center" />
+            </DockPanel>
+
+            <!-- Кнопка не двигается ни в одном состоянии: меняются ореол вокруг неё и цвет -->
+            <StackPanel Grid.Row="1" VerticalAlignment="Center">
+                <Panel Name="Stage" Classes="still" Width="256" Height="256">
+                    <Ellipse Name="Halo" Classes="halo" Fill="{DynamicResource Halo}" RenderTransform="scale(0.6)" />
+                    <Path Name="Ring" Classes="ring" Width="256" Height="256" StrokeThickness="4" StrokeLineCap="Round" Opacity="0" Data="M 220.1,140.9 A 93,93 0 0 1 53.4,183.1" Stroke="{DynamicResource AccentLight}" />
+                    <Ellipse Width="168" Height="168" Fill="#242428" />
+                    <Ellipse Name="Lit" Classes="lit" Width="168" Height="168" Fill="{DynamicResource Accent}" Opacity="0" />
+                    <Button Name="PowerButton" Width="168" Height="168" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="White" Cursor="Hand" Click="OnToggle">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Panel>
+                                    <Ellipse Name="Light" Fill="White" Opacity="0" />
+                                    <Ellipse Name="Focus" Stroke="{DynamicResource AccentLight}" StrokeThickness="2" Margin="-6" Opacity="0" />
+                                    <ContentPresenter Content="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Panel>
+                            </ControlTemplate>
+                        </Button.Template>
+                        <Button.Styles>
+                            <Style Selector="Button:pointerover /template/ Ellipse#Light"><Setter Property="Opacity" Value="0.06" /></Style>
+                            <Style Selector="Button:pressed /template/ Ellipse#Light"><Setter Property="Opacity" Value="0.12" /></Style>
+                            <Style Selector="Button:focus-visible /template/ Ellipse#Focus"><Setter Property="Opacity" Value="1" /></Style>
+                        </Button.Styles>
+                        <StackPanel>
+                            <Viewbox Width="56" Height="56"><Path Classes="icon" Data="{StaticResource Power}" /></Viewbox>
+                            <TextBlock Name="PowerText" FontSize="17" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,8,0,0" />
+                        </StackPanel>
+                    </Button>
+                </Panel>
+                <TextBlock Name="StateTitle" Classes="heading" FontSize="22" TextAlignment="Center" Margin="0,10,0,0" AutomationProperties.LiveSetting="Polite" />
+                <!-- Место на две строки занято всегда, поэтому экран не прыгает -->
+                <TextBlock Name="StateText" TextAlignment="Center" TextWrapping="Wrap" MinHeight="44" LineHeight="22" Margin="0,6,0,0" />
+            </StackPanel>
+
+            <StackPanel Grid.Row="2">
+                <Border Name="UpdateBox" Background="{StaticResource Card}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="22" Padding="16,10,6,10" Margin="0,0,0,10" IsVisible="False">
+                    <DockPanel>
+                        <Button Name="UpdateButton" DockPanel.Dock="Right" Theme="{StaticResource LinkButton}" Content="Обновить" VerticalAlignment="Center" Click="OnUpdate" />
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Name="UpdateTitle" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap" />
+                            <TextBlock Name="UpdateText" Classes="small" MaxHeight="60" TextTrimming="CharacterEllipsis" Margin="0,2,0,0" />
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+                <Border Name="NoticeBox" Background="{StaticResource Card}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="22" Padding="16,6,6,6" Margin="0,0,0,10" IsVisible="False">
+                    <DockPanel>
+                        <Button Name="NoticeButton" DockPanel.Dock="Right" Theme="{StaticResource LinkButton}" VerticalAlignment="Center" Click="OnNotice" />
+                        <TextBlock Name="NoticeText" FontSize="14" TextWrapping="Wrap" VerticalAlignment="Center" />
+                    </DockPanel>
+                </Border>
+                <Button Name="ServerCard" Theme="{StaticResource CardButton}" Click="OnOpenServers">
+                    <DockPanel>
+                        <Border Width="42" Height="42" CornerRadius="12" Background="{DynamicResource AccentSoft}">
+                            <Viewbox Width="22"><Path Classes="icon" Data="{StaticResource Globe}" Stroke="{DynamicResource AccentLight}" /></Viewbox>
+                        </Border>
+                        <Path DockPanel.Dock="Right" Classes="icon" Data="{StaticResource Chevron}" Stroke="{StaticResource Muted}" />
+                        <StackPanel Margin="14,0" VerticalAlignment="Center">
+                            <TextBlock Name="ServerTitle" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Name="ServerText" Classes="small" Margin="0,2,0,0" />
+                        </StackPanel>
+                    </DockPanel>
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <DockPanel Name="SubPage" Grid.Column="1" MaxWidth="680" Margin="20,16,12,16" IsVisible="False">
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,8,14">
+                <Button Name="BackButton" Theme="{StaticResource Plain}" Padding="8" Margin="-8,0,6,0" ToolTip.Tip="Назад" AutomationProperties.Name="Назад" Click="OnBack">
+                    <Path Classes="icon" Data="{StaticResource Back24}" />
+                </Button>
+                <TextBlock Name="SubTitle" Classes="heading" FontSize="22" VerticalAlignment="Center" />
+            </DockPanel>
+            <ScrollViewer Name="SubScroll"><StackPanel Name="SubContent" Margin="0,0,12,0" /></ScrollViewer>
+        </DockPanel>
+
+        <!-- Вопрос перед тем, что не отменить -->
+        <Border Name="Ask" Grid.ColumnSpan="2" IsVisible="False" Background="#CC09090B">
+            <Border Background="{StaticResource Solid}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="20" Padding="22" Margin="24" MaxWidth="420" VerticalAlignment="Center">
+                <StackPanel>
+                    <TextBlock Name="AskTitle" Classes="heading" FontSize="18" />
+                    <TextBlock Name="AskText" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,10,0,18" />
+                    <UniformGrid Rows="1" ColumnSpacing="8">
+                        <Button Name="AskNo" Theme="{StaticResource CardButton}" HorizontalContentAlignment="Center" Content="Отмена" />
+                        <Button Name="AskYes" Theme="{StaticResource CardButton}" HorizontalContentAlignment="Center" Foreground="{StaticResource Red}" />
+                    </UniformGrid>
+                </StackPanel>
+            </Border>
+        </Border>
+    </Grid>
+</Window>

@@ -1,0 +1,10 @@
+bin/
+obj/
+.vs/
+*.user
+/dist/
+/keys/
+*.exe
+*.dll
+*.key
+/core/

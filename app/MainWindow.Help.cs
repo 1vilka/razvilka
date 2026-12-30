@@ -1,0 +1,94 @@
+using System;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Threading;
+
+namespace Razvilka;
+
+/// <summary>«Не работает?»: служба сама проверяет связь и переподключает VPN.</summary>
+public partial class MainWindow
+{
+    private int helpRun;
+
+    private void OnOpenHelp(object sender, RoutedEventArgs e) { Menu.IsOpen = false; Open(Page.Help); }
+
+    private async void ShowHelp()
+    {
+        var run = ++helpRun;
+        SubContent.Children.Clear();
+        SubContent.Children.Add(Big("Проверяем…", "Text"));
+        SubContent.Children.Add(Card(Line("Смотрим интернет и серверы. Если VPN включён, переподключим его. Обычно это меньше минуты", "Muted")));
+        Diagnosis? found = null;
+        string? error = null;
+        try { found = await service.Get<Diagnosis>("diagnose"); }
+        catch (ServiceException e) { error = e.Message; }
+        if (page != Page.Help || run != helpRun) return;
+
+        SubContent.Children.Clear();
+        SubContent.Children.Add(Big(found?.title ?? "Проверить не удалось", found?.good == true ? "Green" : "Amber"));
+        var text = Line(found?.text ?? error!, "Muted");
+        text.Margin = new Thickness(0, 0, 0, 14);
+        SubContent.Children.Add(text);
+        if (found?.turnOn == true) SubContent.Children.Add(Wide("Включить VPN", () =>
+        {
+            Open(Page.Home);
+            if (status?.state.kind == "off") Toggle();
+        }));
+        if (found != null)
+        {
+            var steps = new StackPanel();
+            foreach (var step in found.steps)
+            {
+                var mark = Line(step.ok ? "✓" : "!", step.ok ? "Green" : "Amber");
+                mark.FontWeight = FontWeights.Bold;
+                mark.Width = 24;
+                var about = new StackPanel { Children = { Line(step.name), new TextBlock { Text = step.result, Style = (Style)FindResource("Small") } } };
+                steps.Children.Add(new DockPanel { Margin = new Thickness(0, 5, 0, 5), Children = { mark, about } });
+            }
+            SubContent.Children.Add(Card(steps));
+        }
+        var again = new Button { Style = (Style)FindResource("LinkButton"), Content = "Проверить ещё раз", HorizontalAlignment = HorizontalAlignment.Left };
+        again.Click += (_, _) => ShowHelp();
+        SubContent.Children.Add(again);
+    }
+
+    private TextBlock Big(string text, string color)
+    {
+        var line = Line(text, color);
+        line.FontSize = 18;
+        line.FontWeight = FontWeights.SemiBold;
+        line.Margin = new Thickness(0, 0, 0, 8);
+        return line;
+    }
+
+    private Button Wide(string text, Action click)
+    {
+        var button = new Button { Style = (Style)FindResource("Primary"), Content = text, Margin = new Thickness(0, 0, 0, 14) };
+        button.Click += (_, _) => click();
+        return button;
+    }
+
+    // ---------- Предложение помощи на главном экране ----------
+
+    private static readonly TimeSpan Patience = TimeSpan.FromSeconds(12);
+    private DispatcherTimer? trouble; // идёт, пока подключение не удаётся; остановился — пора предложить помощь
+
+    /// <summary>Подключение затянулось или кончилось ошибкой. Обычные пару секунд ожидания не в счёт.</summary>
+    private bool Stuck()
+    {
+        var state = status?.state;
+        if (state?.kind != "connecting")
+        {
+            trouble?.Stop();
+            trouble = null;
+            return state is { kind: "off", text: not null };
+        }
+        if (trouble == null)
+        {
+            trouble = new DispatcherTimer { Interval = Patience };
+            trouble.Tick += (timer, _) => { ((DispatcherTimer)timer!).Stop(); Render(); };
+            trouble.Start();
+        }
+        return !trouble.IsEnabled;
+    }
+}

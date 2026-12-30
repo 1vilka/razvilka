@@ -1,0 +1,4 @@
+#!/bin/sh
+launchctl enable system/app.razvilka.vpn
+launchctl bootstrap system /Library/LaunchDaemons/app.razvilka.vpn.plist || launchctl kickstart -k system/app.razvilka.vpn
+exit 0

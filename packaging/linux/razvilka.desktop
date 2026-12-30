@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Razvilka
+Comment=VPN одной кнопкой
+Exec=/opt/razvilka/Razvilka
+Icon=razvilka
+Categories=Network;
+Keywords=vpn;впн;
+StartupWMClass=Razvilka

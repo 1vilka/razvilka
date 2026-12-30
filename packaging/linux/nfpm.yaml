@@ -1,0 +1,35 @@
+name: razvilka
+arch: amd64
+version: ${VERSION}
+release: 1
+maintainer: Razvilka
+description: VPN одной кнопкой
+license: GPL-3.0
+section: net
+contents:
+  - src: /build/linux/
+    dst: /opt/razvilka/
+    type: tree
+  - src: /src/packaging/linux/razvilka.service
+    dst: /usr/lib/systemd/system/razvilka.service
+  - src: /src/packaging/linux/razvilka.desktop
+    dst: /usr/share/applications/razvilka.desktop
+  - src: /src/packaging/linux/razvilka-autostart.desktop
+    dst: /etc/xdg/autostart/razvilka.desktop
+  - src: /src/desktop/razvilka.png
+    dst: /usr/share/icons/hicolor/256x256/apps/razvilka.png
+scripts:
+  postinstall: /src/packaging/linux/installed.sh
+  preremove: /src/packaging/linux/removing.sh
+overrides:
+  deb:
+    depends: [ca-certificates, libx11-6, libice6, libsm6, libfontconfig1]
+    recommends: [libnotify-bin]
+  rpm:
+    depends: [ca-certificates, libX11, libICE, libSM, fontconfig]
+    recommends: [libnotify]
+  archlinux:
+    depends: [ca-certificates, libx11, libice, libsm, fontconfig]
+archlinux:
+  scripts:
+    postupgrade: /src/packaging/linux/installed.sh

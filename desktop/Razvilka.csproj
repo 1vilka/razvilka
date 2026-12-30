@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <RootNamespace>Razvilka</RootNamespace>
+    <AssemblyName>Razvilka</AssemblyName>
+    <Version>1.0.0</Version>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <!-- Своя среда выполнения внутри: ставить людям ничего не нужно -->
+    <SelfContained>true</SelfContained>
+    <PublishTrimmed>true</PublishTrimmed>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <DebugType>none</DebugType>
+    <AvaloniaVersion>12.2.2</AvaloniaVersion>
+    <!-- С 12.2.0 окно в macOS падает при выборе в меню: «mutex lock failed» -->
+    <AvaloniaVersion Condition="$(RuntimeIdentifier.StartsWith('osx'))">12.1.6</AvaloniaVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="$(AvaloniaVersion)" />
+    <PackageReference Include="Avalonia.Desktop" Version="$(AvaloniaVersion)" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="$(AvaloniaVersion)" />
+    <AvaloniaResource Include="Fonts/*.ttf" />
+    <AvaloniaResource Include="razvilka.png" />
+  </ItemGroup>
+</Project>

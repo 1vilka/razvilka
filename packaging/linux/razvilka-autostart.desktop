@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Razvilka
+Comment=Значок Razvilka и уведомления
+Exec=/opt/razvilka/Razvilka --hidden
+Icon=razvilka
+NoDisplay=true
