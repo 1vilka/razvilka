@@ -302,7 +302,7 @@ public partial class MainWindow
             {
                 { delay: 0 } => ("", "Muted"),
                 { delay: < 0 } => ("Не отвечает", "Red"),
-                _ => ($"{s.delay} мс", s.delay < 400 ? "Green" : "Amber")
+                _ => ($"{s.delay} мс", s.delay < 150 ? "Green" : "Amber")
             };
             SubContent.Children.Add(Row(s.name, s.details, "", text, color, status?.pinnedId == s.id, () => Pick(s.id), ServerButtons(s)));
         }

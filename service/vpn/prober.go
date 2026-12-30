@@ -10,7 +10,7 @@ import (
 const dead = -1
 
 // wsBonus — фора WebSocket: он лучше переживает блокировки.
-const wsBonus = 80
+const wsBonus = 30
 
 type answer struct {
 	server Server
