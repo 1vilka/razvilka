@@ -99,8 +99,11 @@ public sealed class SeenAs
 }
 
 /// <summary>ads — сколько раз заблокирована реклама.</summary>
-public sealed class Usage { public long vpn { get; set; } public long direct { get; set; } public long ads { get; set; } }
-public sealed class Traffic { public Usage today { get; set; } = new(); public Usage month { get; set; } = new(); }
+public sealed class Usage { public long vpn { get; set; } public long direct { get; set; } public long ads { get; set; } public long down { get; set; } public long up { get; set; } }
+public sealed class DayUsage { public string date { get; set; } = ""; public long vpn { get; set; } public long direct { get; set; } }
+/// <summary>name пусто — удалённые серверы и дни, когда разбивки ещё не было.</summary>
+public sealed class ServerUsage { public string name { get; set; } = ""; public long vpn { get; set; } }
+public sealed class Traffic { public Usage today { get; set; } = new(); public Usage month { get; set; } = new(); public List<DayUsage> days { get; set; } = []; public List<ServerUsage> servers { get; set; } = []; }
 public sealed class Look { public SeenAs? direct { get; set; } public SeenAs? vpn { get; set; } }
 /// <summary>found пусто — стоит последняя версия.</summary>
 public sealed class Versions { public string current { get; set; } = ""; public string found { get; set; } = ""; }

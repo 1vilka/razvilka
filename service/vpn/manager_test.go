@@ -94,8 +94,9 @@ func (e *engine) Traffic() (map[string]int64, int64) {
 	defer e.mu.Unlock()
 	return map[string]int64{"сервер": e.viaVPN}, e.direct
 }
-func (e *engine) Received() int64 { return 0 }
-func (e *engine) Blocked() int64  { return 0 }
+func (e *engine) Flow() (int64, int64) { return 0, 0 }
+func (e *engine) Received() int64      { return 0 }
+func (e *engine) Blocked() int64       { return 0 }
 func (e *engine) Share(on bool) error {
 	e.mu.Lock()
 	defer e.mu.Unlock()

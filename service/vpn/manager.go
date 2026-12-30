@@ -37,6 +37,7 @@ type Engine interface {
 	Client(link.Link) (*http.Client, error)
 	Received() int64
 	Traffic() (servers map[string]int64, direct int64)
+	Flow() (down, up int64)
 	Blocked() int64
 	Share(on bool) error
 	Close() error
@@ -71,8 +72,9 @@ type Manager struct {
 	delays   map[string]int64 // мс; -1 — не ответил
 	idle     Engine           // для замеров, пока VPN выключен
 	tunnel   Engine
-	noShare  string          // почему раздача не включилась
-	replaced map[string]bool // см. Replaced
+	counted  map[string]int64 // показания счётчиков серверов при прошлом замере
+	noShare  string           // почему раздача не включилась
+	replaced map[string]bool  // см. Replaced
 	cancel   context.CancelFunc
 	done     chan struct{}
 	changed  chan struct{} // закрывается при смене настроек

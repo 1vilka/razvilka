@@ -12,7 +12,7 @@ For phones and TVs, see [Razvilka for Android](https://github.com/1vilka/android
 - **Different traffic through different servers:** a site, an app, the remaining TCP and the remaining UDP can each use their own. If a server from a rule stops responding, its traffic temporarily goes through the main one, but never around the VPN.
 - **Picks the server itself** using a real request rather than a ping, and switches on failure without dropping the tunnel.
 - **Russian sites go directly**, ads and trackers are blocked and counted, and you can add your own rules for sites and apps.
-- **VPN sharing** with a console and phones at home, an address and speed check, daily traffic usage, and a self-check for when something does not work.
+- **VPN sharing** with a console and phones at home, an address and speed check, traffic usage by day and by server, and a self-check for when something does not work.
 - **AI agents** can control the VPN over MCP: `razvilka-service mcp`. They never see your links or keys.
 - No accounts and no analytics: the app only talks to your servers, to GitHub for updates, and to a few sites to check the connection.
 

@@ -122,7 +122,7 @@ func newServer(version string, dial func(context.Context) (net.Conn, error)) *mc
 		func(ctx context.Context, _ none) (d vpn.Diagnosis, err error) {
 			return d, a.ask(ctx, "diagnose", nil, &d)
 		})
-	add(s, "traffic", reads, "Расход трафика через VPN и напрямую за сегодня и за 30 дней, в байтах, и сколько раз заблокирована реклама (ads)",
+	add(s, "traffic", reads, "Расход трафика через VPN и напрямую за сегодня и за 30 дней, в байтах, сколько раз заблокирована реклама (ads), расход по дням и по серверам",
 		func(ctx context.Context, _ none) (r vpn.Report, err error) { return r, a.ask(ctx, "traffic", nil, &r) })
 	add(s, "check_address", reads, "Каким сайты видят компьютер: IP, место и провайдер, напрямую и через VPN",
 		func(ctx context.Context, _ none) (l look, err error) { return l, a.ask(ctx, "look", nil, &l) })
