@@ -1,5 +1,7 @@
 # Razvilka
 
+**Русский** | [English](README.en.md)
+
 VPN-клиент для Windows, Linux и macOS: одна кнопка, а внутри — развилка. Discord через Amnezia, звонки через один сервер, остальное через Reality.
 Версия для телефона и телевизора: [Razvilka для Android](https://github.com/1vilka/android).
 
