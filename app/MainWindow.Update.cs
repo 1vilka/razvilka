@@ -11,8 +11,6 @@ public partial class MainWindow
     private string? updateCheckError;
     private Versions? versions;
 
-    private void OnOpenUpdate(object sender, RoutedEventArgs e) { Menu.IsOpen = false; Open(Page.Update); }
-
     private async void CheckUpdate()
     {
         var run = ++updateRun;

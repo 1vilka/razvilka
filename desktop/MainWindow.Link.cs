@@ -111,14 +111,14 @@ public partial class MainWindow
     {
         var code = new Button
         {
-            Theme = ThemeOf("Plain"), Content = "QR-код", FontSize = 13, Margin = new Thickness(0, -6, 0, 6), Padding = new Thickness(10, 5, 10, 5)
+            Theme = ThemeOf("Plain"), Content = "QR-код", FontSize = 14, Padding = new Thickness(10, 5, 10, 5)
         };
         AutomationProperties.SetName(code, "QR-код: " + server.name);
         code.Click += (_, _) => ShowCode(server);
         code.IsVisible = server.code; // ключ Amnezia работает только на одном устройстве
         return new StackPanel
         {
-            Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Children = { code, RemoveButton(server) }
+            Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(-11, 8, 0, -6), Children = { code, RemoveButton(server) }
         };
     }
 
@@ -157,8 +157,8 @@ public partial class MainWindow
     {
         var remove = new Button
         {
-            Theme = ThemeOf("Plain"), Content = "Удалить", Foreground = Paint("Red"), FontSize = 13,
-            HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, -6, 0, 6), Padding = new Thickness(10, 5, 10, 5)
+            Theme = ThemeOf("Plain"), Content = "Удалить", Foreground = Paint("Red"), FontSize = 14,
+            HorizontalAlignment = HorizontalAlignment.Right, Padding = new Thickness(10, 5, 10, 5)
         };
         AutomationProperties.SetName(remove, "Удалить " + server.name);
         remove.Click += async (_, _) =>

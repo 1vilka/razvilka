@@ -53,12 +53,12 @@ public partial class MainWindow
 
         var via = new Button { Style = (Style)FindResource("LinkButton"), Content = "Через определённый сервер…", HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(-14, 4, 0, 0) };
         via.Visibility = If(ManyServers);
-        via.Click += (_, _) => OpenRoutes(via, ServerRoutes(null), Add);
+        via.Click += (_, _) => OpenRoutes("Через какой сервер?", ServerRoutes(null), Add);
 
         siteList = new StackPanel { Margin = new Thickness(0, 8, 0, 0) };
         shownSites = null;
         SubContent.Children.Add(Card(
-            new TextBlock { Text = "Свои правила", Style = (Style)FindResource("Heading"), FontSize = 16 },
+            new TextBlock { Text = "Свои правила", Style = (Style)FindResource("Heading"), FontSize = 20 },
             new TextBlock
             {
                 Text = "Введите сайт и выберите, как его открывать. Правило действует и на поддомены. Можно несколько через запятую",
@@ -100,7 +100,7 @@ public partial class MainWindow
         var (row, mark) = RouteRow(Readable(site.address));
         var (name, color) = RouteLook(site.route);
         mark(name, color);
-        row.Click += (_, _) => OpenRoutes(row,
+        row.Click += (_, _) => OpenRoutes(site.address,
             Routes.Where(r => r.Route != site.route).Select(r => (r.Route == "block" ? "Запретить" : r.Name, "Text", r.Route))
                 .Concat(ManyServers ? ServerRoutes(site.route) : []).Append(("Удалить правило", "Red", "")),
             route => service.Do("site", new { site.address, route }));

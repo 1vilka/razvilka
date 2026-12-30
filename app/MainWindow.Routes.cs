@@ -5,7 +5,6 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
-using System.Windows.Controls.Primitives;
 
 namespace Razvilka;
 
@@ -32,33 +31,18 @@ public partial class MainWindow
         (status?.servers ?? []).Where(s => s.id != except)
             .Select(s => ($"Через «{s.name}»" + (s.details.Length > 0 && s.details != s.name ? " · " + s.details : ""), "Text", s.id));
 
-    private void OpenRoutes(FrameworkElement at, IEnumerable<(string Text, string Paint, string Route)> items, Func<string, Task> choose)
-    {
-        var menu = new StackPanel();
-        var popup = new Popup
+    private void OpenRoutes(string title, IEnumerable<(string Text, string Paint, string Route)> items, Func<string, Task> choose) =>
+        ShowSheet(title, items.Select(choice =>
         {
-            PlacementTarget = at, Placement = PlacementMode.Bottom, StaysOpen = false, AllowsTransparency = true, PopupAnimation = PopupAnimation.Fade,
-            Child = new Border
-            {
-                Background = Paint("Solid"), BorderBrush = Paint("Line"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(16), Padding = new Thickness(6),
-                Child = new ScrollViewer { MaxHeight = 360, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = menu }
-            }
-        };
-        System.Windows.Documents.TextElement.SetFontFamily(menu, FontFamily);
-        System.Windows.Documents.TextElement.SetFontSize(menu, 15);
-        foreach (var (text, paint, route) in items)
-        {
-            var item = new Button { Style = (Style)FindResource("Plain"), Foreground = Paint(paint), Content = new TextBlock { Text = text, MaxWidth = 380, TextTrimming = TextTrimming.CharacterEllipsis } };
-            AutomationProperties.SetName(item, text);
+            var item = new Button { Style = (Style)FindResource("Plain"), Foreground = Paint(choice.Paint), Content = new TextBlock { Text = choice.Text, TextTrimming = TextTrimming.CharacterEllipsis } };
+            AutomationProperties.SetName(item, choice.Text);
             item.Click += async (_, _) =>
             {
-                popup.IsOpen = false;
-                await Try(() => choose(route));
+                CloseSheet();
+                await Try(() => choose(choice.Route));
             };
-            menu.Children.Add(item);
-        }
-        popup.IsOpen = true;
-    }
+            return item;
+        }).ToList());
 
     /// <summary>Строка с подписью справа. Возвращает её и то, чем подпись менять.</summary>
     private (Button Row, Action<string, string> Mark) RouteRow(string title)
@@ -88,7 +72,7 @@ public partial class MainWindow
         shownRest = null;
         if (!ManyServers) return;
         SubContent.Children.Add(Card(
-            new TextBlock { Text = "Остальной трафик", Style = (Style)FindResource("Heading"), FontSize = 16 },
+            new TextBlock { Text = "Остальной трафик", Style = (Style)FindResource("Heading"), FontSize = 20 },
             new TextBlock
             {
                 Text = "Всё, для чего нет своих правил. Если выбранный сервер не ответит, трафик временно пойдёт через основной",
@@ -109,7 +93,7 @@ public partial class MainWindow
             var (row, mark) = RouteRow(title);
             var (name, color) = route == null ? ("Основной сервер", "Muted") : RouteLook(route);
             mark(name, color);
-            row.Click += (_, _) => OpenRoutes(row, (route == null ? [] : new[] { ("Основной сервер", "Text", "") }).Concat(ServerRoutes(route)),
+            row.Click += (_, _) => OpenRoutes(title, (route == null ? [] : new[] { ("Основной сервер", "Text", "") }).Concat(ServerRoutes(route)),
                 next => service.Do("rest", new { method, route = next }));
             restList.Children.Add(row);
         }
@@ -132,7 +116,7 @@ public partial class MainWindow
             var items = new List<(string, string, string)>();
             if (now != "") items.Add(("Через VPN, как все", "Text", ""));
             if (now != "direct") items.Add(("Без VPN", "Text", "direct"));
-            OpenRoutes(row, items.Concat(ServerRoutes(now)), route => service.Do("app", new { address = program.Path, route }));
+            OpenRoutes(program.Name, items.Concat(ServerRoutes(now)), route => service.Do("app", new { address = program.Path, route }));
         };
         return row;
 

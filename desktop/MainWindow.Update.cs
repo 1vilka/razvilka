@@ -14,8 +14,6 @@ public partial class MainWindow
     private string? updateCheckError;
     private Versions? versions;
 
-    private void OnOpenUpdate(object? sender, RoutedEventArgs e) { MenuButton.Flyout?.Hide(); Open(Page.Update); }
-
     private async void CheckUpdate()
     {
         var run = ++updateRun;

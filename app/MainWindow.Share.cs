@@ -11,8 +11,6 @@ public partial class MainWindow
     private int shareDevice = -1;
     private string shareShown = "";
 
-    private void OnOpenShare(object sender, RoutedEventArgs e) { Menu.IsOpen = false; Open(Page.Share); }
-
     /// <summary>Шаги для каждого устройства; {0} — адрес, {1} — порт.</summary>
     private static readonly (string Name, string[] Steps)[] Devices =
     [
@@ -44,14 +42,15 @@ public partial class MainWindow
         }
         if (status?.state.kind != "on") SubContent.Children.Add(Card(Line("Сначала включите VPN на главном экране: без него раздавать нечего", "Red")));
 
-        SubContent.Children.Add(new TextBlock { Text = "Что подключаем?", Style = (Style)FindResource("Heading"), FontSize = 16, Margin = new Thickness(0, 6, 0, 8) });
+        SubContent.Children.Add(new TextBlock { Text = "Что подключаем?", Style = (Style)FindResource("Heading"), FontSize = 20, Margin = new Thickness(0, 6, 0, 8) });
         var choice = new WrapPanel { Margin = new Thickness(0, 0, 0, 10) };
         for (var i = 0; i < Devices.Length; i++)
         {
             var index = i;
-            var button = new Button { Style = (Style)FindResource("Plain"), Content = Devices[i].Name, Margin = new Thickness(0, 0, 8, 8) };
-            if (i == shareDevice) button.SetResourceReference(BackgroundProperty, "AccentSoft");
-            else button.Background = Paint("Hover");
+            var chosen = i == shareDevice;
+            var button = new Button { Style = (Style)FindResource("Tab"), Content = Devices[i].Name, Margin = new Thickness(0, 0, 8, 8) };
+            button.Background = chosen ? Brushes.White : Paint("Hover");
+            button.Foreground = Paint(chosen ? "PickText" : "Text");
             button.Click += (_, _) => { shareDevice = index; ShowShare(); };
             choice.Children.Add(button);
         }
@@ -64,7 +63,7 @@ public partial class MainWindow
         {
             var text = Line(string.Format(step, share.address, share.port));
             text.Margin = new Thickness(0, 5, 0, 5);
-            var mark = new TextBlock { Text = ++number + ".", FontWeight = FontWeights.SemiBold, Foreground = Paint("Accent"), Width = 24, Margin = new Thickness(0, 5, 0, 0) };
+            var mark = new TextBlock { Text = ++number + ".", FontWeight = FontWeights.SemiBold, Foreground = Paint("AccentLight"), Width = 24, Margin = new Thickness(0, 5, 0, 0) };
             DockPanel.SetDock(mark, Dock.Left);
             steps.Children.Add(new DockPanel { Children = { mark, text } });
         }

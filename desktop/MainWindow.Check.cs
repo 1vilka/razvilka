@@ -63,11 +63,13 @@ public partial class MainWindow
             panel.Children.Clear();
             panel.Children.Add(new TextBlock
             {
-                Text = title, Foreground = Paint(color), FontSize = 18, FontWeight = FontWeight.SemiBold,
-                TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 12)
+                Text = title, Foreground = Paint(color), Classes = { "heading" }, FontSize = 26,
+                TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 18)
             });
-            if (on) panel.Children.Add(Seen(russian ? "Зарубежные сайты видят" : "Сайты видят", ready, seen?.vpn));
-            panel.Children.Add(Seen(!on ? "Все сайты видят" : russian ? "Российские сайты видят" : "Ваш настоящий адрес", ready, seen?.direct));
+            var pair = Pair();
+            panel.Children.Add(pair);
+            if (on) pair.Children.Add(Seen(russian ? "Зарубежные сайты видят" : "Сайты видят", ready, seen?.vpn));
+            pair.Children.Add(Seen(!on ? "Все сайты видят" : russian ? "Российские сайты видят" : "Ваш настоящий адрес", ready, seen?.direct));
             var again = new Button
             {
                 Theme = ThemeOf("LinkButton"), Content = "Проверить ещё раз", IsEnabled = ready,
@@ -84,12 +86,17 @@ public partial class MainWindow
         if (seen == null) lines.Children.Add(Line(ready ? "Не удалось определить" : "Определяем…", "Muted"));
         else
         {
-            lines.Children.Add(new TextBlock { Text = seen.place, FontSize = 18, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap });
+            lines.Children.Add(new TextBlock { Text = seen.place, Classes = { "heading" }, FontSize = 22, Margin = new Thickness(0, 2, 0, 6) });
             lines.Children.Add(Line(seen.ip));
             if (seen.provider.Length > 0) lines.Children.Add(new TextBlock { Text = seen.provider, Classes = { "small" } });
         }
-        return Card(new TextBlock { Text = title, Classes = { "small" } }, lines);
+        return Beside(Card(new TextBlock { Text = title, Classes = { "small" } }, lines));
     }
+
+    /// <summary>Карточки рядом, а в узком окне друг под другом. Отступ справа есть у каждой, поэтому ряд выступает на него.</summary>
+    private Avalonia.Controls.Primitives.UniformGrid Pair() => new() { Columns = compact ? 1 : 0, Rows = compact ? 0 : 1, Margin = new Thickness(0, 0, -12, 0) };
+
+    private Border Beside(Border card) { card.Margin = new Thickness(0, 0, 12, 12); return card; }
 
     private TextBlock Line(string text, string color = "Text") => new() { Text = text, Foreground = Paint(color), TextWrapping = TextWrapping.Wrap };
 
@@ -151,10 +158,10 @@ public partial class MainWindow
             button.IsEnabled = true;
             button.Content = "Измерить скорость";
         };
-        return Card(new TextBlock { Text = on ? "Скорость через VPN" : "Скорость без VPN", Classes = { "heading" }, FontSize = 16 },
+        return Card(new TextBlock { Text = on ? "Скорость через VPN" : "Скорость без VPN", Classes = { "heading" }, FontSize = 20 },
             values, note, button);
 
-        TextBlock Value() => new() { Text = "—", Classes = { "heading" }, FontSize = 26 };
+        TextBlock Value() => new() { Text = "—", Classes = { "heading" }, FontSize = 40 };
         static string Format(double value) =>
             value <= 0 ? "—" : value.ToString(value < 10 ? "0.0" : "0", Ru);
     }

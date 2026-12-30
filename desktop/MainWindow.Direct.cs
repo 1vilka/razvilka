@@ -19,7 +19,7 @@ using Avalonia.Threading;
 
 namespace Razvilka;
 
-/// <summary>Экран «Фильтр»: какие сайты и программы работают без VPN, а какие заблокированы.</summary>
+/// <summary>Экран «Правила»: какие сайты и программы работают без VPN, а какие заблокированы.</summary>
 public partial class MainWindow
 {
     private void ShowDirect()
@@ -35,7 +35,7 @@ public partial class MainWindow
         var many = ManyServers; // не меняется, пока экран открыт: строки двух видов не смешиваем
         programMarks.Clear();
 
-        SubContent.Children.Add(new TextBlock { Text = "Программы", Classes = { "heading" }, FontSize = 16, Margin = new Thickness(0, 6, 0, 2) });
+        SubContent.Children.Add(new TextBlock { Text = "Программы", Classes = { "heading" }, FontSize = 20, Margin = new Thickness(0, 6, 0, 2) });
         SubContent.Children.Add(new TextBlock
         {
             Text = many ? "Нажмите на программу, чтобы выбрать, через что она работает" : "Включённые работают напрямую, остальные через VPN", Classes = { "small" }, Margin = new Thickness(0, 0, 0, 10)

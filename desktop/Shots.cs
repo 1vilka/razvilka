@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using System.Text.Json.Nodes;
 using System.Threading.Tasks;
 using Avalonia;
@@ -30,6 +31,10 @@ public partial class MainWindow
         Open(Page.Direct);
         await Task.Delay(2500);
         take("routes");
+        OpenRoutes("discord.com", new[] { ("Без VPN", "Text", "direct"), ("Запретить", "Text", "block") }.Concat(ServerRoutes(null)).Append(("Удалить правило", "Red", "")), _ => Task.CompletedTask);
+        await Task.Delay(700);
+        take("rule");
+        CloseSheet();
         await Task.Delay(20000); // две проверки подряд без ответа
         take("routes-replaced");
         Height = height;
@@ -69,6 +74,11 @@ public partial class MainWindow
         Take("home-connecting");
         await Task.Delay(4000);
         Take("home-on");
+        ShowSheet("Ещё", menuItems, true);
+        await Task.Delay(700);
+        Take("more");
+        CloseSheet();
+        await Task.Delay(300);
         foreach (var (address, route) in new[] { ("youtube.com, почта.рф", "proxy"), ("https://www.bank.ru/login", "direct"), ("ads.example.com", "block") })
             await service.Do("site", new JsonObject { ["address"] = address, ["route"] = route });
         foreach (var next in new[] { Page.Servers, Page.Direct, Page.Check, Page.Traffic, Page.Share, Page.Agent, Page.Update })
@@ -103,6 +113,11 @@ public partial class MainWindow
         await Task.Delay(1500);
         Take("home-off-again");
         Mode(true);
+        ShowSheet("Ещё", menuItems, true);
+        await Task.Delay(700);
+        Take("compact-more");
+        CloseSheet();
+        await Task.Delay(300);
         foreach (var next in new[] { Page.Home, Page.Servers, Page.Agent })
         {
             Open(next);

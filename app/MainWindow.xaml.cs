@@ -29,13 +29,20 @@ public partial class MainWindow
     {
         this.service = service;
         InitializeComponent();
-        BuildSide();
+        PillRing.RenderTransform = Spin;
+        BuildNav();
         ApplyMode();
         service.Changed += next => Dispatcher.BeginInvoke(() => Apply(next));
         hotKey.Pressed += OnHotKey;
         clock.Tick += (_, _) => ShowUptime();
         SourceInitialized += (_, _) => Native.DarkTitle(new WindowInteropHelper(this).Handle);
-        PreviewKeyDown += (_, e) => { if (e.Key == Key.Escape && page != Page.Home) { OnBack(this, e); e.Handled = true; } };
+        PreviewKeyDown += (_, e) =>
+        {
+            if (e.Key != Key.Escape || !sheetOpen && page == Page.Home) return;
+            if (sheetOpen) CloseSheet(); else OnBack(this, e);
+            e.Handled = true;
+        };
+        Shade.MouseLeftButtonDown += (_, _) => CloseSheet();
         IsVisibleChanged += (_, _) => { if (IsVisible) _ = Refresh(); };
         Render();
     }
@@ -124,6 +131,7 @@ public partial class MainWindow
 
     private void Open(Page next)
     {
+        CloseSheet();
         page = next;
         if (next != Page.Link) turnOnNext = false; // передумали
         Render();
@@ -143,24 +151,20 @@ public partial class MainWindow
     }
 
     private static Visibility If(bool visible) => visible ? Visibility.Visible : Visibility.Collapsed;
-    private Brush Paint(string name) => (Brush)FindResource(name);
+    private Brush Paint(string name) => Scheme.Live.TryGetValue(name, out var brush) ? brush : (Brush)FindResource(name);
 
     private void Render()
     {
         HomePage.Visibility = If(page == Page.Home);
         SubPage.Visibility = If(page > Page.Home);
-        SubTitle.Text = page switch { Page.Servers => "Сервер", Page.Direct => "Фильтр", Page.Link => "Новое подключение", Page.Code => "QR-код", Page.Traffic => "Трафик", Page.Share => "Раздать VPN", Page.Color => "Настройки", Page.Help => "Не работает?", Page.Agent => "ИИ-агенты", Page.Update => "Обновления", _ => "Проверка" };
-        RefreshItem.Visibility = If(status?.Ready() == true);
-
-        MenuButton.Content = "☰";
-        MenuButton.Visibility = If(status != null);
-        RenderSide();
+        SubTitle.Text = page switch { Page.Servers => "Серверы", Page.Direct => "Правила", Page.Link => "Новое подключение", Page.Code => "QR-код", Page.Traffic => "Трафик", Page.Share => "Раздать VPN", Page.Color => "Настройки", Page.Help => "Не работает?", Page.Agent => "ИИ-агенты", Page.Update => "Обновления", _ => "Проверка" };
         var state = status?.state;
         PowerButton.IsEnabled = status != null;
         PowerText.Text = state?.kind switch { "on" => "Выключить", "connecting" => "Отменить", _ => "Включить" };
         System.Windows.Automation.AutomationProperties.SetName(PowerButton, PowerText.Text + " VPN");
-        StateTitle.Text = state?.kind switch { "on" => "VPN работает", "connecting" => "Подключаемся", "off" => "VPN выключен", _ => "Запускаемся" };
-        StateText.Text = state == null ? "Ждём службу Razvilka" : state.text ?? "Нажмите на кнопку, чтобы включить";
+        StateTitle.Text = state?.kind switch { "on" => "VPN\nработает", "connecting" => "VPN\nвключается", "off" => "VPN\nвыключен", _ => "Запускаемся" };
+        var on = state?.kind == "on";
+        StateText.Text = state == null ? "Ждём службу Razvilka" : state.text ?? "Интернет идёт напрямую";
         StateText.Foreground = Paint(state is { kind: "off", text: not null } ? "Red" : "Muted");
         ShowUptime();
         Animate(state?.kind ?? "off");
@@ -171,6 +175,7 @@ public partial class MainWindow
         NoticeText.Text = notice;
         NoticeButton.Content = stuck ? "Помочь" : "Повторить";
 
+        RenderNav(on);
         ShowUpdate();
         if (page == Page.Update) ShowUpdates();
         LimitCards();
@@ -178,10 +183,12 @@ public partial class MainWindow
         var ready = status?.Ready() == true;
         ServerCard.Visibility = If(status != null);
         var pinned = servers.Find(s => s.id == status!.pinnedId);
-        ServerTitle.Text = pinned?.name ?? "Автоматический выбор";
-        ServerText.Text = pinned == null ? "Самый быстрый сервер"
-            : state?.kind == "on" && state.serverId != pinned.id ? $"Не отвечает, временно работает «{state.serverName}»"
-            : pinned.details;
+        var current = on ? servers.Find(s => s.id == state!.serverId) : null;
+        var speed = current is { delay: > 0 } ? $"{current.delay} мс" : null;
+        ServerTitle.Text = pinned?.name ?? (on ? state!.serverName : "Автоматический выбор");
+        ServerText.Text = pinned == null ? !on ? "Самый быстрый сервер" : speed == null ? "Автоматический выбор" : speed + " · автовыбор"
+            : on && state!.serverId != pinned.id ? $"Не отвечает, временно работает «{state.serverName}»"
+            : speed ?? pinned.details;
         if (!ready) (ServerTitle.Text, ServerText.Text) = ("Добавьте подключение", "Ссылка, ключ или файл .conf");
     }
 
@@ -220,11 +227,21 @@ public partial class MainWindow
         {
             var time = DateTimeOffset.Now - since;
             if (time < TimeSpan.Zero) time = TimeSpan.Zero;
-            StateText.Text = state.serverName + " · " +
-                (time.TotalHours >= 1 ? $"{(int)time.TotalHours}:{time:mm\\:ss}" : time.ToString(@"mm\:ss"));
+            StateText.Text = Words(time);
             clock.IsEnabled = IsVisible;
         }
         else clock.Stop();
+    }
+
+    /// <summary>«12 минут 47 секунд»: секунды видны только первый час.</summary>
+    private static string Words(TimeSpan time)
+    {
+        var (hours, minutes, seconds) = ((int)time.TotalHours, time.Minutes, time.Seconds);
+        if (hours > 0) return Count(hours, "час", "часа", "часов") + (minutes > 0 ? " " + Count(minutes, "минута", "минуты", "минут") : "");
+        return (minutes > 0 ? Count(minutes, "минута", "минуты", "минут") + " " : "") + Count(seconds, "секунда", "секунды", "секунд");
+
+        static string Count(int n, string one, string few, string many) =>
+            n + " " + (n % 100 is >= 11 and <= 14 ? many : (n % 10) switch { 1 => one, 2 or 3 or 4 => few, _ => many });
     }
 
     /// <summary>Бесконечная анимация идёт только во время подключения; если в Windows анимация выключена, её нет вовсе.</summary>
@@ -233,15 +250,17 @@ public partial class MainWindow
         if (kind == shownKind) return;
         var moving = SystemParameters.ClientAreaAnimation && shownKind != null;
         shownKind = kind;
-        var on = kind == "on";
-        var idle = (Color)FindResource("IdleColor");
-        Face.BeginAnimation(SolidColorBrush.ColorProperty, new ColorAnimation(on ? Scheme.Current.Accent : idle, Length(500)));
+        // Кнопка всегда самое заметное в окне: на тёмном она цветная, на цветном белая
+        Tint(Face, kind switch { "on" => Colors.White, "off" => Scheme.Current.Accent, _ => (Color)FindResource("IdleColor") });
+        Tint(Ink, kind == "on" ? Scheme.Current.Fill : Colors.White);
+        PillIcon.Visibility = If(kind != "connecting");
+        PillRing.Visibility = If(kind == "connecting");
         Fade(Ring, kind == "connecting" ? 1 : 0);
 
         var breathing = kind == "connecting" && SystemParameters.ClientAreaAnimation;
         var halo = breathing
-            ? new DoubleAnimation(0.78, 1, TimeSpan.FromSeconds(1.1)) { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever }
-            : new DoubleAnimation(on ? 0.8 : kind == "connecting" ? 1 : 0.6, Length(500));
+            ? new DoubleAnimation(0.86, 1, TimeSpan.FromSeconds(1.1)) { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever }
+            : new DoubleAnimation(kind == "connecting" ? 1 : 0.6, Length(500));
         halo.EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut };
         Halo.BeginAnimation(ScaleTransform.ScaleXProperty, halo);
         Halo.BeginAnimation(ScaleTransform.ScaleYProperty, halo);
@@ -249,6 +268,8 @@ public partial class MainWindow
             breathing ? new DoubleAnimation(0, 360, TimeSpan.FromSeconds(1.4)) { RepeatBehavior = RepeatBehavior.Forever } : null);
 
         Duration Length(int ms) => TimeSpan.FromMilliseconds(moving ? ms : 0);
+        void Tint(SolidColorBrush brush, Color color) =>
+            brush.BeginAnimation(SolidColorBrush.ColorProperty, new ColorAnimation(color, Length(500)));
         void Fade(UIElement element, double value) =>
             element.BeginAnimation(OpacityProperty, new DoubleAnimation(value, Length(600)));
     }
@@ -256,13 +277,9 @@ public partial class MainWindow
     // ---------- Главный экран ----------
 
     private void OnToggle(object sender, RoutedEventArgs e) => Toggle();
-    private void OnMenu(object sender, RoutedEventArgs e) => Menu.IsOpen = true;
     private void OnOpenServers(object sender, RoutedEventArgs e) => Open(status?.Ready() == true ? Page.Servers : Page.Link);
     private void OnBack(object sender, RoutedEventArgs e) => Open(page == Page.Code ? Page.Servers : Page.Home);
-    private void OnOpenCheck(object sender, RoutedEventArgs e) { Menu.IsOpen = false; Open(Page.Check); }
-    private void OnOpenDirect(object sender, RoutedEventArgs e) { Menu.IsOpen = false; Open(Page.Direct); }
-    private void OnOpenTraffic(object sender, RoutedEventArgs e) { Menu.IsOpen = false; Open(Page.Traffic); }
-    private async void OnRefresh(object sender, RoutedEventArgs e) { Menu.IsOpen = false; await Refresh(); }
+    private async void OnRefresh(object sender, RoutedEventArgs e) { CloseSheet(); await Refresh(); }
 
     private async void OnNotice(object sender, RoutedEventArgs e)
     {
@@ -276,7 +293,7 @@ public partial class MainWindow
     {
         SubContent.Children.Clear();
         SubContent.Children.Add(Row("Автоматический выбор", "Самый быстрый сервер. Рекомендуем", "При сбое сервер сменится сам", "", "Muted",
-            string.IsNullOrEmpty(status?.pinnedId), true, () => Pick("")));
+            string.IsNullOrEmpty(status?.pinnedId), () => Pick("")));
         // Рабочие сверху, ниже те, что не отвечают
         foreach (var s in (status?.servers ?? []).OrderBy(s => s.delay < 0 ? 1 : 0))
         {
@@ -286,10 +303,9 @@ public partial class MainWindow
                 { delay: < 0 } => ("Не отвечает", "Red"),
                 _ => ($"{s.delay} мс", s.delay < 400 ? "Green" : "Amber")
             };
-            SubContent.Children.Add(Row(s.name, s.details, "", text, color, status?.pinnedId == s.id, true, () => Pick(s.id)));
-            SubContent.Children.Add(ServerButtons(s));
+            SubContent.Children.Add(Row(s.name, s.details, "", text, color, status?.pinnedId == s.id, () => Pick(s.id), ServerButtons(s)));
         }
-        var add = new Button { Style = (Style)FindResource("LinkButton"), Content = "Добавить подключение", HorizontalAlignment = HorizontalAlignment.Left };
+        var add = new Button { Style = (Style)FindResource("LinkButton"), Content = "Добавить подключение", HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(8, 4, 0, 0) };
         add.Click += OnOpenLink;
         SubContent.Children.Add(add);
     }
@@ -300,21 +316,33 @@ public partial class MainWindow
         await Try(() => service.Do("pin", new { id }));
     }
 
-    private Button Row(string title, string details, string note, string mark, string color, bool selected, bool enabled, Action click)
+    private Button Row(string title, string details, string note, string mark, string color, bool selected, Action click, Panel? footer = null)
     {
-        var texts = new StackPanel();
-        texts.Children.Add(new TextBlock { Text = title, FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis });
+        var texts = new StackPanel { Children = { new TextBlock { Text = title, FontSize = 17, FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis } } };
         foreach (var line in new[] { details, note }.Where(line => line.Length > 0))
-            texts.Children.Add(new TextBlock { Text = line, Style = (Style)FindResource("Small"), Margin = new Thickness(0, 2, 0, 0) });
-        var right = new TextBlock { Text = mark, Foreground = Paint(color), FontSize = 13, Margin = new Thickness(10, 1, 0, 0) };
+            texts.Children.Add(new TextBlock { Text = line, Style = (Style)FindResource("Small"), Margin = new Thickness(0, 3, 0, 0), Foreground = Paint(selected ? "PickMuted" : "Muted") });
+        if (footer != null) texts.Children.Add(footer);
+        if (footer != null && selected) foreach (var button in footer.Children.OfType<Button>()) button.Foreground = Paint("PickText");
+        var right = new TextBlock { Text = mark, Foreground = Paint(selected ? "PickText" : color), Style = (Style)FindResource("Heading"), FontSize = 16, Margin = new Thickness(12, 0, 0, 0) };
         DockPanel.SetDock(right, Dock.Right);
-        var row = new Button
+        return Choice(new DockPanel { Children = { right, texts } }, selected, click);
+    }
+
+    /// <summary>Плашка, которую выбирают. Выбранная — белая.</summary>
+    private Button Choice(UIElement content, bool selected, Action click)
+    {
+        var row = new Button { Style = (Style)FindResource(selected ? "Tab" : "CardButton"), Margin = new Thickness(0, 0, 0, 10), Content = content };
+        if (selected)
         {
-            Style = (Style)FindResource("CardButton"), IsEnabled = enabled, Margin = new Thickness(0, 0, 0, 8),
-            Content = new DockPanel { Children = { right, texts } }
-        };
-        if (selected) row.BorderBrush = Paint("Accent");
-        row.Click += (_, _) => click();
+            row.Background = Brushes.White;
+            row.Foreground = Paint("PickText");
+            row.FontWeight = FontWeights.Normal;
+            row.HorizontalContentAlignment = HorizontalAlignment.Stretch;
+            row.Padding = new Thickness(21, 18, 21, 18);
+            row.SetValue(Border.CornerRadiusProperty, new CornerRadius(26));
+        }
+        // Внутри бывают свои кнопки, их нажатие доходит и сюда
+        row.Click += (_, e) => { if (e.Source == row) click(); };
         return row;
     }
 

@@ -13,8 +13,6 @@ public partial class MainWindow
 {
     private int helpRun;
 
-    private void OnOpenHelp(object? sender, RoutedEventArgs e) { MenuButton.Flyout?.Hide(); Open(Page.Help); }
-
     private async void ShowHelp()
     {
         var run = ++helpRun;
@@ -42,11 +40,13 @@ public partial class MainWindow
             var steps = new StackPanel();
             foreach (var step in found.steps)
             {
-                var mark = Line(step.ok ? "✓" : "!", step.ok ? "Green" : "Amber");
-                mark.FontWeight = FontWeight.Bold;
-                mark.Width = 24;
-                var about = new StackPanel { Children = { Line(step.name), new TextBlock { Text = step.result, Classes = { "small" } } } };
-                steps.Children.Add(new DockPanel { Margin = new Thickness(0, 5, 0, 5), Children = { mark, about } });
+                var mark = Mark(step.ok);
+                DockPanel.SetDock(mark, Dock.Left);
+                var name = Line(step.name);
+                name.FontSize = 17;
+                name.FontWeight = FontWeight.SemiBold;
+                var about = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { name, new TextBlock { Text = step.result, Classes = { "small" }, Margin = new Thickness(0, 2, 0, 0) } } };
+                steps.Children.Add(new DockPanel { Margin = new Thickness(0, 8, 0, 8), Children = { mark, about } });
             }
             SubContent.Children.Add(Card(steps));
         }
@@ -55,12 +55,19 @@ public partial class MainWindow
         SubContent.Children.Add(again);
     }
 
+    /// <summary>Итог шага: зелёный круг с галочкой или жёлтый с восклицательным знаком.</summary>
+    private Border Mark(bool ok) => new()
+    {
+        Width = 36, Height = 36, CornerRadius = new CornerRadius(18), Background = Paint(ok ? "Green" : "Amber"), Margin = new Thickness(0, 0, 16, 0), VerticalAlignment = VerticalAlignment.Center,
+        Child = new Viewbox { Width = 26, Height = 26, Child = new Avalonia.Controls.Shapes.Path { Classes = { "icon" }, Data = (Geometry)this.FindResource(ok ? "Check" : "Alert")!, Stroke = Paint("PickText"), StrokeThickness = 2.6 } }
+    };
+
     private TextBlock Big(string text, string color)
     {
         var line = Line(text, color);
-        line.FontSize = 18;
-        line.FontWeight = FontWeight.SemiBold;
-        line.Margin = new Thickness(0, 0, 0, 8);
+        line.Classes.Add("heading");
+        line.FontSize = 26;
+        line.Margin = new Thickness(0, 0, 0, 12);
         return line;
     }
 

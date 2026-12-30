@@ -11,8 +11,6 @@ namespace Razvilka;
 /// <summary>Экран «ИИ-агенты»: как подключить к Razvilka агента. Сам MCP-сервер — service/agent.</summary>
 public partial class MainWindow
 {
-    private void OnOpenAgent(object sender, RoutedEventArgs e) { Menu.IsOpen = false; Open(Page.Agent); }
-
     private static string ServicePath => Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "razvilka-service.exe");
 
     private void ShowAgent()
@@ -36,10 +34,11 @@ public partial class MainWindow
     private Border CopyCard(string title, string text, string code)
     {
         var heading = Line(title);
-        heading.FontWeight = FontWeights.SemiBold;
+        heading.Style = (Style)FindResource("Heading");
+        heading.FontSize = 20;
         var box = new Border
         {
-            Background = Paint("Hover"), CornerRadius = new CornerRadius(10), Padding = new Thickness(12, 10, 12, 10), Margin = new Thickness(0, 10, 0, 4),
+            Background = Paint("Hover"), CornerRadius = new CornerRadius(16), Padding = new Thickness(16, 14, 16, 14), Margin = new Thickness(0, 10, 0, 4),
             Child = new TextBlock { Text = code, FontFamily = new FontFamily("Consolas"), FontSize = 13, TextWrapping = TextWrapping.Wrap }
         };
         var copy = new Button { Style = (Style)FindResource("LinkButton"), Content = "Скопировать", HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(-12, 0, 0, -8) };
