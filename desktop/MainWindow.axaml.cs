@@ -269,11 +269,13 @@ public partial class MainWindow : Window
         Stage.Classes.Set("still", !Motion.On || shownKind == null);
         shownKind = kind;
         var connecting = kind == "connecting";
+        // При включении кнопка белеет быстро: из-под неё уже расходится цвет
+        var quick = TimeSpan.FromMilliseconds(kind == "on" ? 220 : 500);
         // Кнопка всегда самое заметное в окне: на тёмном она цветная, на цветном белая
         PowerButton.Transitions = Stage.Classes.Contains("still") ? null :
         [
-            new Avalonia.Animation.BrushTransition { Property = BackgroundProperty, Duration = TimeSpan.FromMilliseconds(500) },
-            new Avalonia.Animation.BrushTransition { Property = ForegroundProperty, Duration = TimeSpan.FromMilliseconds(500) }
+            new Avalonia.Animation.BrushTransition { Property = BackgroundProperty, Duration = quick },
+            new Avalonia.Animation.BrushTransition { Property = ForegroundProperty, Duration = quick }
         ];
         PowerButton.Background = new SolidColorBrush(kind switch { "on" => Colors.White, "off" => Scheme.Current.Accent, _ => Color.FromRgb(0x24, 0x24, 0x28) });
         PowerButton.Foreground = new SolidColorBrush(kind == "on" ? Scheme.Current.Fill : Colors.White);

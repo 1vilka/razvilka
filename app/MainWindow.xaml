@@ -1,11 +1,11 @@
 <Window x:Class="Razvilka.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Razvilka" Icon="razvilka.ico"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:Razvilka" Title="Razvilka" Icon="razvilka.ico"
         Height="720" MinHeight="600" WindowStartupLocation="CenterScreen"
         Background="{StaticResource Back}" Foreground="{StaticResource Text}" FontFamily="{StaticResource Inter}" FontSize="15"
         UseLayoutRounding="True" TextOptions.TextFormattingMode="Ideal">
     <Grid x:Name="Root" Background="{StaticResource Back}">
-        <!-- С включённым VPN главный экран заливает цвет -->
-        <Border x:Name="Fill" Background="{DynamicResource Fill}" Opacity="0" />
+        <!-- С включённым VPN окно заливает цвет -->
+        <local:Flood x:Name="Fill" Brush="{DynamicResource Fill}" />
 
         <!-- Главный экран. В широком окне кнопка справа, в компактном — под надписью (Place в MainWindow.Nav.cs) -->
         <Grid x:Name="HomePage" MaxWidth="1000" Margin="32,22,32,100" Visibility="Collapsed">

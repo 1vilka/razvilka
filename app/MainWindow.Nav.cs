@@ -79,13 +79,20 @@ public partial class MainWindow
         return item;
     }
 
+    /// <summary>Цвет расходится от кнопки включения. На других экранах её нет, тогда от «Главной» в панели.</summary>
+    private void Spread(bool on, TimeSpan time)
+    {
+        FrameworkElement from = page != Page.Home ? tabs[Page.Home] : compact ? PowerPill : PowerButton;
+        Fill.Turn(on, new Rect(from.TranslatePoint(new Point(), Fill), from.RenderSize), time);
+    }
+
     /// <summary>С включённым VPN цвет заливает всё окно.</summary>
     private void RenderNav(bool on)
     {
-        var time = TimeSpan.FromMilliseconds(shownFilled != null && on != shownFilled && SystemParameters.ClientAreaAnimation ? 600 : 0);
+        var time = TimeSpan.FromMilliseconds(shownFilled != null && on != shownFilled && IsVisible && SystemParameters.ClientAreaAnimation ? 800 : 0);
         if (on != shownFilled)
         {
-            Fill.BeginAnimation(OpacityProperty, new System.Windows.Media.Animation.DoubleAnimation(on ? 1 : 0, time));
+            Spread(on, time);
             shownFilled = on;
             Scheme.Current.Apply(on);
         }
@@ -93,7 +100,7 @@ public partial class MainWindow
         if (Scheme.Live["Bar"].Color is var color && color != shownBar)
         {
             shownBar = color;
-            bar.BeginAnimation(SolidColorBrush.ColorProperty, new System.Windows.Media.Animation.ColorAnimation(color, time));
+            bar.BeginAnimation(SolidColorBrush.ColorProperty, new System.Windows.Media.Animation.ColorAnimation(color, time) { EasingFunction = new System.Windows.Media.Animation.CubicEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseInOut } });
             NavBar.Background = bar;
         }
         BackButton.Visibility = If(page is Page.Link or Page.Code); // остальные экраны есть в панели

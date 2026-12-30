@@ -1,10 +1,10 @@
-<Window x:Class="Razvilka.MainWindow" xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+<Window x:Class="Razvilka.MainWindow" xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="using:Razvilka"
         Title="Razvilka" Icon="avares://Razvilka/razvilka.png" Height="720" MinHeight="600" WindowStartupLocation="CenterScreen"
         Background="{StaticResource Back}" Foreground="{StaticResource Text}" FontFamily="{StaticResource Inter}" FontSize="15">
     <Window.Styles>
         <Style Selector="Ellipse.halo, Path.ring">
             <Setter Property="Transitions"><Transitions>
-                <DoubleTransition Property="Opacity" Duration="0:0:0.6" />
+                <DoubleTransition Property="Opacity" Duration="0:0:0.3" />
                 <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.5" />
             </Transitions></Setter>
         </Style>
@@ -29,7 +29,7 @@
     </Window.Styles>
     <Grid Name="Root" Background="{StaticResource Back}">
         <!-- С включённым VPN главный экран заливает цвет -->
-        <Border Name="Fill" Background="{DynamicResource Fill}" Opacity="0" />
+        <local:Flood Name="Fill" Brush="{DynamicResource Fill}" />
 
         <!-- Главный экран. В широком окне кнопка справа, в компактном — под надписью (Place в MainWindow.Nav.cs) -->
         <Grid Name="HomePage" MaxWidth="1000" Margin="32,22,32,100" IsVisible="False">

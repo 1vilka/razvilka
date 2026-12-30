@@ -82,14 +82,20 @@ public partial class MainWindow
         return item;
     }
 
+    /// <summary>Цвет расходится от кнопки включения. На других экранах её нет, тогда от «Главной» в панели.</summary>
+    private void Spread(bool on, TimeSpan time)
+    {
+        Control from = page != Page.Home ? tabs[Page.Home] : compact ? PowerPill : PowerButton;
+        Fill.Turn(on, new Rect(from.TranslatePoint(default, Fill) ?? default, from.Bounds.Size), time);
+    }
+
     /// <summary>С включённым VPN цвет заливает всё окно.</summary>
     private void RenderNav(bool on)
     {
-        var time = TimeSpan.FromMilliseconds(shownFilled != null && on != shownFilled && Motion.On ? 600 : 0);
+        var time = TimeSpan.FromMilliseconds(shownFilled != null && on != shownFilled && IsVisible && Motion.On ? 800 : 0);
         if (on != shownFilled)
         {
-            Fill.Transitions = [new Avalonia.Animation.DoubleTransition { Property = OpacityProperty, Duration = time }];
-            Fill.Opacity = on ? 1 : 0;
+            Spread(on, time);
             shownFilled = on;
             Scheme.Current.Apply(on);
         }
@@ -97,7 +103,7 @@ public partial class MainWindow
         if (Scheme.Live["Bar"].Color is var color && color != shownBar)
         {
             shownBar = color;
-            NavBar.Transitions = [new Avalonia.Animation.BrushTransition { Property = Border.BackgroundProperty, Duration = time }];
+            NavBar.Transitions = [new Avalonia.Animation.BrushTransition { Property = Border.BackgroundProperty, Duration = time, Easing = new Avalonia.Animation.Easings.CubicEaseInOut() }];
             NavBar.Background = new SolidColorBrush(color);
         }
         BackButton.IsVisible = page is Page.Link or Page.Code; // остальные экраны есть в панели

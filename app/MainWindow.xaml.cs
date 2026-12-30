@@ -250,6 +250,7 @@ public partial class MainWindow
         if (kind == shownKind) return;
         var moving = SystemParameters.ClientAreaAnimation && shownKind != null;
         shownKind = kind;
+        // При включении кнопка белеет быстро: из-под неё уже расходится цвет
         // Кнопка всегда самое заметное в окне: на тёмном она цветная, на цветном белая
         Tint(Face, kind switch { "on" => Colors.White, "off" => Scheme.Current.Accent, _ => (Color)FindResource("IdleColor") });
         Tint(Ink, kind == "on" ? Scheme.Current.Fill : Colors.White);
@@ -269,9 +270,9 @@ public partial class MainWindow
 
         Duration Length(int ms) => TimeSpan.FromMilliseconds(moving ? ms : 0);
         void Tint(SolidColorBrush brush, Color color) =>
-            brush.BeginAnimation(SolidColorBrush.ColorProperty, new ColorAnimation(color, Length(500)));
+            brush.BeginAnimation(SolidColorBrush.ColorProperty, new ColorAnimation(color, Length(kind == "on" ? 220 : 500)));
         void Fade(UIElement element, double value) =>
-            element.BeginAnimation(OpacityProperty, new DoubleAnimation(value, Length(600)));
+            element.BeginAnimation(OpacityProperty, new DoubleAnimation(value, Length(kind == "on" ? 220 : 600)));
     }
 
     // ---------- Главный экран ----------
