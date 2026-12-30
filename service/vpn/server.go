@@ -2,7 +2,7 @@ package vpn
 
 import "github.com/1vilka/core/link"
 
-// Server — одно подключение: строка в списке. URI — ссылка vless:// или файл .conf целиком.
+// Server — одно подключение: строка в списке. URI — ссылка или файл .conf целиком.
 type Server struct {
 	ID      string `json:"id"`
 	Name    string `json:"name"`

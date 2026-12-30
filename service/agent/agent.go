@@ -111,7 +111,7 @@ func newServer(version string, dial func(context.Context) (net.Conn, error)) *mc
 	add(s, "set_direct_app", changes, "Пустить программу мимо VPN или вернуть её в VPN. Обычно правило действует на всю папку программы", a.setDirectApp)
 	add(s, "set_app_route", changes, "Через какой сервер работает программа. Можно одну программу пустить через один сервер, другую — через другой. Правила для сайтов важнее. Если сервер не отвечает, программа временно работает через основной", a.setAppRoute)
 	add(s, "set_rest_route", changes, "Через какой сервер идёт остальной трафик TCP или UDP, для которого нет своих правил", a.setRestRoute)
-	add(s, "add_links", changes, "Добавить серверы: ссылки vless://, ключи vpn:// или файлы .conf из Amnezia (AmneziaWG, WireGuard). В ссылке есть ключ доступа: бери только те, что дал человек, и не повторяй их в ответе",
+	add(s, "add_links", changes, "Добавить серверы: ссылки VLESS, VMess, Trojan, Shadowsocks, Hysteria2, TUIC и AnyTLS, ключи vpn:// или файлы .conf из Amnezia (AmneziaWG, WireGuard). В ссылке есть ключ доступа: бери только те, что дал человек, и не повторяй их в ответе",
 		func(ctx context.Context, in struct {
 			Links []string `json:"links" jsonschema:"ссылка, ключ или содержимое файла .conf целиком"`
 		}) (Status, error) {

@@ -8,7 +8,7 @@ For phones and TVs, see [Razvilka for Android](https://github.com/1vilka/android
 
 ![Main screen](docs/home.png)
 
-- **Connections:** VLESS (raw, ws, xhttp, grpc, httpupgrade; Reality, TLS), AmneziaWG up to 2.0, and WireGuard. Add them with a `vless://` link, a `vpn://` key or a `.conf` file.
+- **Connections:** VLESS (raw, ws, xhttp, grpc, httpupgrade; Reality, TLS), VMess, Trojan, Shadowsocks (including 2022), Hysteria2, TUIC v5, AnyTLS, AmneziaWG up to 2.0, and WireGuard. Add them with a link, a `vpn://` key or a `.conf` file. The server certificate is always verified: a self-signed one needs its fingerprint in the link (`pinSHA256` or `pcs`).
 - **Different traffic through different servers:** a site, an app, the remaining TCP and the remaining UDP can each use their own. If a server from a rule stops responding, its traffic temporarily goes through the main one, but never around the VPN.
 - **Picks the server itself** using a real request rather than a ping, and switches on failure without dropping the tunnel.
 - **Russian sites go directly**, ads and trackers are blocked and counted, and you can add your own rules for sites and apps.

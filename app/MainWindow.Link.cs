@@ -10,7 +10,7 @@ using System.Windows.Media.Imaging;
 
 namespace Razvilka;
 
-/// <summary>Новое подключение: ссылка vless://, ключ vpn:// или файл .conf из Amnezia.</summary>
+/// <summary>Новое подключение: ссылка, ключ vpn:// или файл .conf из Amnezia.</summary>
 public partial class MainWindow
 {
     private void OnOpenLink(object sender, RoutedEventArgs e) => Open(Page.Link);
@@ -23,7 +23,7 @@ public partial class MainWindow
             MaxHeight = 220, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Text = CopiedLink()
         };
         AutomationProperties.SetName(input, "Ссылка");
-        var hint = Line("vless://…, vpn://… или [Interface]…", "Muted");
+        var hint = Line("vless://…, hy2://…, vpn://… или [Interface]…", "Muted");
         hint.IsHitTestVisible = false;
         hint.Margin = new Thickness(16, 14, 0, 0);
         hint.Visibility = If(input.Text.Length == 0);
@@ -65,7 +65,7 @@ public partial class MainWindow
         SubContent.Children.Clear();
         SubContent.Children.Add(new TextBlock
         {
-            Text = "Вставьте ссылку vless://, ключ vpn:// из приложения Amnezia или содержимое файла .conf для AmneziaWG и WireGuard. Можно несколько, каждое с новой строки",
+            Text = "Вставьте ссылку (VLESS, VMess, Trojan, Shadowsocks, Hysteria2, TUIC, AnyTLS), ключ vpn:// из приложения Amnezia или содержимое файла .conf для AmneziaWG и WireGuard. Можно несколько, каждое с новой строки",
             Foreground = Paint("Muted"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 12)
         });
         SubContent.Children.Add(new Grid { Children = { input, hint } });
@@ -82,7 +82,7 @@ public partial class MainWindow
         return text.StartsWith("[") ? "# " + Path.GetFileNameWithoutExtension(path) + "\n" + text : text;
     }
 
-    private static bool LooksLikeLink(string text) => new[] { "vless://", "vpn://", "[Interface]" }.Any(start => text.StartsWith(start, StringComparison.OrdinalIgnoreCase));
+    private static bool LooksLikeLink(string text) => new[] { "vless://", "vmess://", "trojan://", "ss://", "hysteria2://", "hy2://", "tuic://", "anytls://", "vpn://", "[Interface]" }.Any(start => text.StartsWith(start, StringComparison.OrdinalIgnoreCase));
 
     /// <summary>Ссылку обычно только что скопировали: подставляем её сразу. Другое содержимое буфера не трогаем.</summary>
     private static string CopiedLink()

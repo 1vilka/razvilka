@@ -114,7 +114,7 @@ func TestAddAmnezia(t *testing.T) {
 			t.Error("QR-код", server.Name)
 		}
 	}
-	if got := strings.Join(names, "; "); got != "Дом Своя ссылка; Дача AmneziaWG, свой сервер; 192.0.2.2 WireGuard, свой сервер; bbbb Своя ссылка" {
+	if got := strings.Join(names, "; "); got != "Дом VLESS; Дача AmneziaWG; 192.0.2.2 WireGuard; bbbb VLESS" {
 		t.Error(got)
 	}
 	m.AddLinks(amneziaFile)

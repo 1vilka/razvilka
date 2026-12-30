@@ -11,7 +11,7 @@ import (
 	"github.com/1vilka/core/link"
 )
 
-// AddLinks добавляет свои серверы: ссылки vless:// по одной в строке, ключи vpn:// и файлы .conf из Amnezia целиком.
+// AddLinks добавляет свои серверы: ссылки по одной в строке, ключи vpn:// и файлы .conf из Amnezia целиком.
 func (m *Manager) AddLinks(text string) error {
 	found, err := link.ParseOwn(text)
 	if err != nil {
