@@ -30,7 +30,7 @@ Pop-Location
 Copy-Item "core\$xray\wintun.dll", "core\$xray\LICENSE-Wintun" dist\files
 Invoke-Checked { dotnet build app -c Release "-p:Version=$Version" -o dist\files --nologo -v q }
 Invoke-Checked { & $iscc /Q "/DVersion=$Version" installer\razvilka.iss }
-# Подпись кладём рядом, в .sig: без неё программа такое обновление не поставит. Ключ хранится только здесь, в репозиторий он не попадает
+# Подпись кладём рядом, в .ed25519: без неё программа такое обновление не поставит. Ключ хранится только здесь, в репозиторий он не попадает
 if (-not (Test-Path keys\update.key)) { throw 'Нет keys\update.key: восстановите его из копии' }
 Push-Location service
 Invoke-Checked { & $go run ./tools/sign ..\keys\update.key $Version "..\dist\razvilka-setup-$Version.exe" }

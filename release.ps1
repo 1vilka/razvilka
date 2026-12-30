@@ -31,7 +31,7 @@ $jobs | Wait-Process
 if ($jobs | Where-Object ExitCode) { throw 'Сборка для Linux или macOS не удалась' }
 
 $files = @("razvilka-setup-$Version.exe") + ('.deb', '.rpm', '.pkg.tar.zst', '-arm64.pkg', '-x64.pkg' | ForEach-Object { "razvilka-$Version$_" })
-$files = foreach ($file in $files) { "dist\$file", "dist\$file.sig" }
+$files = foreach ($file in $files) { "dist\$file", "dist\$file.ed25519" }
 $missing = $files | Where-Object { -not (Test-Path $_) }
 if ($missing) { throw "Нет файлов: $missing" }
 $release = @('release', 'create', "v$Version", '--title', "Razvilka $Version", '--notes-file', "notes\$Version.md") + $files

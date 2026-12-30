@@ -25,14 +25,14 @@ func publicKey() ed25519.PublicKey {
 	return key
 }
 
-// Подпись лежит рядом с установщиком в файле .sig: сами пакеты лишних байтов не терпят.
+// Подпись лежит рядом с установщиком в файле .ed25519: сами пакеты лишних байтов не терпят.
 // Имя файла и версия входят в подпись, поэтому старый файл не выдать за новый.
 
 func message(version, name string, hash []byte) []byte {
 	return fmt.Appendf(nil, "Razvilka %s %s %x", version, name, hash)
 }
 
-// Sign возвращает содержимое файла .sig.
+// Sign возвращает содержимое файла .ed25519.
 func Sign(key ed25519.PrivateKey, version, name string, file []byte) []byte {
 	hash := sha256.Sum256(file)
 	return []byte(base64.StdEncoding.EncodeToString(ed25519.Sign(key, message(version, name, hash[:]))) + "\n")
@@ -63,7 +63,8 @@ func verify(key ed25519.PublicKey, version, name, path string) error {
 	return nil
 }
 
-const signatureExtension = ".sig"
+// Не .sig: pacman принимает его за подпись PGP и отказывается ставить пакет.
+const signatureExtension = ".ed25519"
 
 var versionFormat = regexp.MustCompile(`^(\d{1,3})\.(\d{1,2})\.(\d{1,2})$`)
 

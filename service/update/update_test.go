@@ -37,7 +37,7 @@ func (p *fakeGitHub) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		fmt.Fprintf(w, `{"tag_name":%q,"body":"Новое\r\n","assets":[{"name":"other.deb","size":1,"browser_download_url":"x"},{"name":%q,"size":%d,"browser_download_url":%q},{"name":%q,"size":89,"browser_download_url":%q}]}`,
-			"v"+p.version, fileName, len(p.file), here+"/file", fileName+".sig", here+"/sig")
+			"v"+p.version, fileName, len(p.file), here+"/file", fileName+signatureExtension, here+"/sig")
 		return
 	case "/sig":
 		w.Write(p.sig)

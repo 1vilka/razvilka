@@ -1,4 +1,4 @@
-// Подписывает установщик, подпись кладёт рядом в .sig: go run ./tools/sign <ключ> <версия> <файл>. Ключ создаётся один раз: go run ./tools/sign -new <ключ>.
+// Подписывает установщик, подпись кладёт рядом в .ed25519: go run ./tools/sign <ключ> <версия> <файл>. Ключ создаётся один раз: go run ./tools/sign -new <ключ>.
 package main
 
 import (
@@ -37,7 +37,7 @@ func main() {
 	}
 	file, err := os.ReadFile(os.Args[3])
 	check(err)
-	check(os.WriteFile(os.Args[3]+".sig", update.Sign(private, os.Args[2], filepath.Base(os.Args[3]), file), 0o644))
+	check(os.WriteFile(os.Args[3]+".ed25519", update.Sign(private, os.Args[2], filepath.Base(os.Args[3]), file), 0o644))
 }
 
 func check(err error) {
